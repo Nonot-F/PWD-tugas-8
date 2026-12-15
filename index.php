@@ -1,16 +1,14 @@
 
-<?php
-// Koneksi ke database
-$koneksi = new PDO(
-    "mysql:host=localhost;dbname=perpustakaan;charset=utf8mb4",
-    "root",
-    ""
-);
 
-// Fungsi keamanan tampilan
-function aman($data) {
-    return htmlspecialchars($data ?? '', ENT_QUOTES, 'UTF-8');
+<?php
+require_once 'config.php';
+
+// Memeriksa apakah pengguna sudah login
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit;
 }
+
 
 // CREATE: Menambahkan buku
 if (isset($_POST['tambah'])) {
@@ -219,6 +217,27 @@ $buku = $query->fetchAll(PDO::FETCH_ASSOC);
 <div class="container">
 
     <h1>PERPUSTAKAAN DIGITAL</h1>
+
+<div style="display:flex; justify-content:space-between;
+            align-items:center; margin-bottom:20px;">
+
+    <p>
+        Selamat Datang,
+        <b><?= aman($_SESSION['nama']) ?></b>
+    </p>
+
+    <a href="logout.php"
+       style="background:#dc2626; color:white;
+       padding:10px 15px; text-decoration:none;
+       border-radius:5px;"
+       onclick="return confirm('Yakin ingin logout?')">
+
+        Logout
+
+    </a>
+
+</div>
+
     <p class="deskripsi">
         Sistem Pengelolaan Data Buku Menggunakan Konsep CRUD
     </p>
@@ -393,3 +412,25 @@ $buku = $query->fetchAll(PDO::FETCH_ASSOC);
 
 </body>
 </html>
+
+//CREATE DATABASE perpustakaan;
+
+USE perpustakaan;
+
+CREATE TABLE buku (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    kode_buku VARCHAR(20) NOT NULL,
+    judul VARCHAR(100) NOT NULL,
+    penulis VARCHAR(100) NOT NULL,
+    penerbit VARCHAR(100) NOT NULL,
+    tahun_terbit INT,
+    edisi VARCHAR(50),
+    stok INT NOT NULL DEFAULT 0
+);
+
+//INSERT INTO buku
+(kode_buku, judul, penulis, penerbit, tahun_terbit, edisi, stok)
+VALUES
+('BK001', 'Pemrograman PHP', 'Budi Raharjo', 'Informatika', 2023, 'Edisi 1', 10),
+('BK002', 'Basis Data', 'Abdul Kadir', 'Andi Publisher', 2022, 'Edisi 2', 15),
+('BK003', 'Algoritma Pemrograman', 'Rosa A.S', 'Informatika', 2024, 'Edisi 1', 8);
